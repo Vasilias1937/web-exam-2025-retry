@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ recipe.title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ recipe.title }}</h1>
+<div class="mb-3 text-muted">Автор: {{ recipe.author.full_name }} • Время: {{ recipe.cook_time_minutes }} мин • Порции: {{ recipe.servings }}</div>
+
+<div class="row g-3">
+	<div class="col-md-6">
+		{% if images|length == 0 %}
+			<div class="border rounded p-4 text-center text-muted">Нет изображений</div>
+		{% else %}
+			<div id="carouselImages" class="carousel slide" data-bs-ride="carousel">
+				<div class="carousel-inner">
+					{% for img in images %}
+						<div class="carousel-item {% if loop.index0 == 0 %}active{% endif %}">
+							<img src="{{ url_for('recipes.uploaded_file', filename=img.filename) }}" class="d-block w-100" alt="{{ img.filename }}">
+						</div>
+					{% endfor %}
+				</div>
+				<button class="carousel-control-prev" type="button" data-bs-target="#carouselImages" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+				<button class="carousel-control-next" type="button" data-bs-target="#carouselImages" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+			</div>
+		{% endif %}
+	</div>
+	<div class="col-md-6">
+		<h5>Описание</h5>
+		<div class="mb-3">{{ description_html|safe }}</div>
+		<h5>Ингредиенты</h5>
+		<div class="mb-3">{{ ingredients_html|safe }}</div>
+		<h5>Шаги приготовления</h5>
+		<div class="mb-3">{{ steps_html|safe }}</div>
+	</div>
+</div>
+
+<hr>
+<h4>Отзывы</h4>
+{% if current_user.is_authenticated %}
+	{% set has_review = reviews|selectattr('0.user_id', 'equalto', current_user.id)|list|length > 0 %}
+	{% if not has_review %}
+		<a class="btn btn-outline-primary btn-sm mb-3" href="{{ url_for('recipes.add_review', recipe_id=recipe.id) }}">Написать отзыв</a>
+	{% else %}
+		<p class="text-muted">Вы уже оставили отзыв на этот рецепт.</p>
+	{% endif %}
+{% endif %}
+
+{% if reviews|length == 0 %}
+	<p class="text-muted">Пока нет отзывов</p>
+{% else %}
+	<div class="list-group">
+		{% for review, review_html in reviews %}
+			<div class="list-group-item">
+				<div class="d-flex justify-content-between">
+					<strong>{{ review.user.full_name }}</strong>
+					<span class="badge text-bg-secondary">Оценка: {{ review.rating }}</span>
+				</div>
+				<div class="small text-muted">{{ review.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+				<div class="mt-2">{{ review_html|safe }}</div>
+			</div>
+		{% endfor %}
+	</div>
+{% endif %}
+{% endblock %} 

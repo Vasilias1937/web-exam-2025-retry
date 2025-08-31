@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Список рецептов{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h1 class="h3">Список рецептов</h1>
+	{% if current_user.is_authenticated %}
+	<a class="btn btn-success" href="{{ url_for('recipes.create') }}">Добавить рецепт</a>
+	{% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+	{% for item, avg_rating, reviews_count in pagination.items %}
+	<div class="col">
+		<div class="card h-100">
+			<div class="card-body">
+				<h5 class="card-title">{{ item.title }}</h5>
+				<div class="small text-muted mb-2">Время: {{ item.cook_time_minutes }} мин • Порции: {{ item.servings }}</div>
+				<div class="small">Средняя оценка: {{ '%.1f'|format(avg_rating|float) }} ({{ reviews_count }})</div>
+			</div>
+			<div class="card-footer d-flex gap-2">
+				<a class="btn btn-primary btn-sm" href="{{ url_for('recipes.detail', recipe_id=item.id) }}">Просмотр</a>
+				{% if current_user.is_authenticated and (current_user.is_admin or current_user.id == item.author_id) %}
+					<a class="btn btn-warning btn-sm" href="{{ url_for('recipes.edit', recipe_id=item.id) }}">Редактировать</a>
+					<button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ item.id }}">Удалить</button>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+</div>
+
+<!-- Модальные окна удаления -->
+{% for item, avg_rating, reviews_count in pagination.items %}
+	{% if current_user.is_authenticated and (current_user.is_admin or current_user.id == item.author_id) %}
+	<div class="modal fade" id="deleteModal{{ item.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ item.id }}" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="deleteModalLabel{{ item.id }}">Удаление рецепта</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					Вы уверены, что хотите удалить рецепт «{{ item.title }}»?
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+					<form method="post" action="{{ url_for('recipes.delete', recipe_id=item.id) }}" class="d-inline">
+						<button type="submit" class="btn btn-danger">Да</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+{% endfor %}
+
+<nav aria-label="Навигация страниц" class="mt-3">
+	<ul class="pagination">
+		<li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+			<a class="page-link" href="{{ url_for('recipes.index', page=pagination.prev_num) }}">Назад</a>
+		</li>
+		{% for p in pagination.iter_pages() %}
+			{% if p %}
+				<li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('recipes.index', page=p) }}">{{ p }}</a></li>
+			{% else %}
+				<li class="page-item disabled"><span class="page-link">…</span></li>
+			{% endif %}
+		{% endfor %}
+		<li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+			<a class="page-link" href="{{ url_for('recipes.index', page=pagination.next_num) }}">Вперед</a>
+		</li>
+	</ul>
+</nav>
+{% endblock %} 

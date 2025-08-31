@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Редактирование' if recipe else 'Добавление' }} рецепта{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Редактирование' if recipe else 'Добавление' }} рецепта</h1>
+<form method="post" {% if not recipe %}enctype="multipart/form-data"{% endif %}>
+	<div class="mb-3">
+		<label class="form-label">Название</label>
+		<input type="text" name="title" class="form-control" value="{{ recipe.title if recipe else '' }}" required>
+	</div>
+	<div class="mb-3">
+		<label class="form-label">Описание</label>
+		<textarea name="description" id="description" class="form-control" rows="5">{{ recipe.description if recipe else '' }}</textarea>
+	</div>
+	<div class="row g-3">
+		<div class="col-md-6">
+			<label class="form-label">Время приготовления (мин)</label>
+			<input type="number" name="cook_time_minutes" class="form-control" value="{{ recipe.cook_time_minutes if recipe else '' }}" required>
+		</div>
+		<div class="col-md-6">
+			<label class="form-label">Порции</label>
+			<input type="number" name="servings" class="form-control" value="{{ recipe.servings if recipe else '' }}" required>
+		</div>
+	</div>
+	<div class="mb-3">
+		<label class="form-label">Ингредиенты (Markdown)</label>
+		<textarea name="ingredients" id="ingredients" class="form-control" rows="6">{{ recipe.ingredients if recipe else '' }}</textarea>
+	</div>
+	<div class="mb-3">
+		<label class="form-label">Шаги приготовления (Markdown)</label>
+		<textarea name="steps" id="steps" class="form-control" rows="8">{{ recipe.steps if recipe else '' }}</textarea>
+	</div>
+	{% if not recipe %}
+	<div class="mb-3">
+		<label class="form-label">Изображения</label>
+		<input type="file" name="images" class="form-control" multiple>
+		<div class="form-text">Можно загрузить несколько файлов</div>
+	</div>
+	{% endif %}
+	<button type="submit" class="btn btn-primary">Сохранить</button>
+	<a href="{{ url_for('recipes.index') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %} 
